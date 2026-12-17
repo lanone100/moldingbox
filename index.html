@@ -1,647 +1,655 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>成型盒厚度計算器</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #f0f2f5;
-      --surface: #ffffff;
-      --surface2: #f7f8fa;
-      --border: #e2e5ea;
-      --primary: #1a56db;
-      --primary-light: #e8effe;
-      --primary-dark: #1341b0;
-      --accent: #0ea5e9;
-      --success: #059669;
-      --success-light: #d1fae5;
-      --warning: #d97706;
-      --warning-light: #fef3c7;
-      --text: #1a1f2e;
-      --text2: #5a6478;
-      --text3: #9ca3af;
-      --radius: 14px;
-      --radius-sm: 8px;
-      --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.06);
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>成型盒厚度計算器</title>
+<style>
+/* ───────── 色彩系統（淺色） ───────── */
+:root{
+  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --purple:#AF52DE;
+  --pink:#FF2D55; --teal:#30B0C7; --red:#FF3B30; --indigo:#5856D6;
+  --bg:#eef1f8;
+  --blob1:#7cc4ff; --blob2:#c89bff; --blob3:#ff9ec7; --blob4:#7ff0d6;
+  --glass:rgba(255,255,255,.58);
+  --glass-strong:rgba(255,255,255,.78);
+  --glass-border:rgba(255,255,255,.75);
+  --hairline:rgba(60,60,67,.14);
+  --fill:rgba(118,118,128,.12);
+  --text:#1c1c1e; --text2:rgba(60,60,67,.72); --text3:rgba(60,60,67,.45);
+  --shadow:0 8px 32px rgba(31,38,135,.10), 0 1.5px 4px rgba(0,0,0,.04);
+  --accent:var(--blue);
+  --r-xl:24px; --r-lg:18px; --r-md:12px;
+}
+/* ───────── 深色 ───────── */
+[data-theme="dark"]{
+  --bg:#05060a;
+  --blob1:#0a4fa8; --blob2:#5a2a9e; --blob3:#9e1f5a; --blob4:#0d7a6a;
+  --glass:rgba(28,28,32,.55);
+  --glass-strong:rgba(44,44,50,.72);
+  --glass-border:rgba(255,255,255,.10);
+  --hairline:rgba(84,84,88,.55);
+  --fill:rgba(118,118,128,.24);
+  --text:#f5f5f7; --text2:rgba(235,235,245,.68); --text3:rgba(235,235,245,.38);
+  --shadow:0 8px 32px rgba(0,0,0,.45);
+  --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --purple:#BF5AF2;
+  --pink:#FF375F; --teal:#40C8E0; --red:#FF453A; --indigo:#5E5CE6;
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:var(--bg); color:var(--text);
+  font-size:16px; line-height:1.5; min-height:100vh;
+  transition:background .4s, color .3s;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+.num{font-family:"SF Pro Display",-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 
-    body {
-      font-family: 'Noto Sans TC', 'PingFang TC', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      line-height: 1.6;
-      min-height: 100vh;
-      padding: 0 0 env(safe-area-inset-bottom);
-    }
+/* ───────── 彩色光暈背景 ───────── */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;transition:background .5s}
+.b1{width:55vmax;height:55vmax;background:var(--blob1);top:-18vmax;left:-15vmax;animation:float1 18s ease-in-out infinite}
+.b2{width:45vmax;height:45vmax;background:var(--blob2);top:10vh;right:-18vmax;animation:float2 22s ease-in-out infinite}
+.b3{width:40vmax;height:40vmax;background:var(--blob3);bottom:-15vmax;left:10vw;animation:float1 26s ease-in-out infinite reverse}
+.b4{width:30vmax;height:30vmax;background:var(--blob4);bottom:5vh;right:5vw;animation:float2 20s ease-in-out infinite reverse}
+@keyframes float1{50%{transform:translate(6vw,4vh) scale(1.08)}}
+@keyframes float2{50%{transform:translate(-5vw,6vh) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
 
-    /* ── Header ── */
-    .app-header {
-      background: var(--primary);
-      color: white;
-      padding: 20px 20px 16px;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 8px rgba(26,86,219,0.3);
-    }
-    .app-header h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-    .app-header p {
-      font-size: 0.78rem;
-      opacity: 0.8;
-      margin-top: 2px;
-    }
+/* ───────── 玻璃元件 ───────── */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);
+  backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--shadow);
+}
 
-    /* ── Tab Nav ── */
-    .tab-nav {
-      display: flex;
-      background: var(--primary-dark);
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .tab-nav::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 1;
-      min-width: 90px;
-      padding: 11px 12px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      font-family: inherit;
-      color: rgba(255,255,255,0.65);
-      background: none;
-      border: none;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      color: #fff;
-      border-bottom-color: #7dd3fc;
-      background: rgba(255,255,255,0.08);
-    }
+/* ───────── 頁首 ───────── */
+.top{
+  position:sticky;top:0;z-index:50;
+  padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-width:0 0 1px 0;border-radius:0;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.app-icon{
+  width:40px;height:40px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,#5AC8FA,#007AFF 45%,#AF52DE);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 4px 12px rgba(0,122,255,.35);
+}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand p{font-size:12.5px;color:var(--text2);white-space:nowrap}
+.theme-btn{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;cursor:pointer;
+  display:grid;place-items:center;color:var(--text);
+  background:var(--glass-strong);border:1px solid var(--glass-border);
+  transition:transform .2s;
+}
+.theme-btn:active{transform:scale(.9)}
+.theme-btn svg{width:21px;height:21px}
+.ico-moon{display:none}
+[data-theme="dark"] .ico-sun{display:none}
+[data-theme="dark"] .ico-moon{display:block}
 
-    /* ── Content ── */
-    .content {
-      padding: 16px;
-      max-width: 560px;
-      margin: 0 auto;
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+/* ───────── 分頁列：手機在底部 ───────── */
+.tabbar{
+  position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:26px;
+}
+.tab{
+  border:none;background:none;cursor:pointer;font-family:inherit;color:var(--text3);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 2px 6px;border-radius:20px;font-size:11.5px;font-weight:600;
+  transition:color .2s, background .25s;
+}
+.tab svg{width:24px;height:24px}
+.tab.active{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 
-    /* ── Card ── */
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-    .card-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text2);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .card-title::before {
-      content: '';
-      width: 3px;
-      height: 14px;
-      background: var(--primary);
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
+/* ───────── 版面 ───────── */
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px}
+.panel{display:none;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.panel.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel-head{margin:4px 4px 14px}
+.panel-head h2{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.panel-head p{color:var(--text2);font-size:15px;font-weight:500;margin-top:0}
+.grid{display:grid;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
 
-    /* ── Form Fields ── */
-    .field {
-      margin-bottom: 14px;
-    }
-    .field:last-child { margin-bottom: 0; }
-    .field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text2);
-      margin-bottom: 5px;
-    }
-    .field input, .field select {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 1rem;
-      font-family: inherit;
-      color: var(--text);
-      background: var(--surface2);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .field input:focus, .field select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
-      background: #fff;
-    }
-    .field .unit {
-      font-size: 0.78rem;
-      color: var(--text3);
-      margin-top: 3px;
-    }
-    .select-wrap {
-      position: relative;
-    }
-    .select-wrap::after {
-      content: '▾';
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text3);
-      pointer-events: none;
-      font-size: 0.9rem;
-    }
-    .select-wrap select { padding-right: 36px; }
+/* ───────── 卡片 ───────── */
+.card{border-radius:var(--r-xl);padding:18px}
+.card-title{
+  display:flex;align-items:center;gap:9px;
+  font-size:13px;font-weight:700;color:var(--text2);letter-spacing:.02em;margin:0 2px 12px;
+}
+.dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.dot svg{width:15px;height:15px}
 
-    /* ── Two col ── */
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+/* iOS 分組列表式輸入 */
+.list{background:var(--glass-strong);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--glass-border)}
+.row{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:54px;position:relative}
+.row + .row::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--hairline)}
+.row label{flex:1;font-size:16px;font-weight:500;color:var(--text)}
+.row label small{display:block;font-size:12px;color:var(--text3);font-weight:400;margin-top:-2px}
+.row input{
+  width:118px;text-align:right;border:none;outline:none;background:transparent;
+  font-size:18px;font-weight:600;color:var(--accent);font-family:inherit;padding:10px 0;
+}
+.row input:focus{color:var(--text)}
+.row .u{width:44px;font-size:14px;color:var(--text3);text-align:left}
+.row:focus-within{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
 
-    /* ── Button ── */
-    .calc-btn {
-      width: 100%;
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      font-family: inherit;
-      color: white;
-      background: var(--primary);
-      border: none;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background 0.18s, transform 0.1s;
-      letter-spacing: 0.03em;
-      margin-top: 4px;
-    }
-    .calc-btn:hover { background: var(--primary-dark); }
-    .calc-btn:active { transform: scale(0.98); }
+/* 分段控制 */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:11px;padding:2px;margin-bottom:12px}
+.seg button{
+  border:none;background:none;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--text);
+  padding:9px 4px;border-radius:9px;cursor:pointer;transition:all .2s;
+}
+.seg button.on{background:var(--glass-strong);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+[data-theme="dark"] .seg button.on{background:#636366}
 
-    /* ── Result Card ── */
-    .result-card {
-      background: var(--primary-light);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-top: 14px;
-      border: 1.5px solid rgba(26,86,219,0.15);
-      display: none;
-      animation: fadeIn 0.3s ease;
-    }
-    .result-card.show { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .result-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      margin-bottom: 12px;
-    }
-    .result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(26,86,219,0.08);
-      gap: 8px;
-    }
-    .result-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .result-label {
-      font-size: 0.85rem;
-      color: var(--text2);
-      flex-shrink: 0;
-    }
-    .result-value {
-      font-family: 'DM Mono', monospace;
-      font-size: 1.05rem;
-      font-weight: 500;
-      color: var(--text);
-      text-align: right;
-    }
-    .result-value.highlight {
-      color: var(--primary);
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .badge-success { background: var(--success-light); color: var(--success); }
-    .badge-warning { background: var(--warning-light); color: var(--warning); }
+/* 按鈕 */
+.btn{
+  width:100%;border:none;cursor:pointer;font-family:inherit;
+  font-size:16.5px;font-weight:700;color:#fff;padding:15px;border-radius:15px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));
+  box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent);
+  transition:transform .15s, filter .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.97)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:var(--glass-strong);color:var(--accent);box-shadow:none;border:1px solid var(--glass-border)}
 
-    /* ── Formula Card ── */
-    .formula-block {
-      background: #eff6ff;
-      border-left: 3px solid var(--accent);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .formula-block h3 {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .formula-eq {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.9rem;
-      color: var(--text);
-      background: rgba(255,255,255,0.7);
-      padding: 8px 10px;
-      border-radius: 6px;
-      text-align: center;
-    }
-    .info-block {
-      background: var(--warning-light);
-      border-left: 3px solid var(--warning);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .info-block h3 {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--warning);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .info-block p { font-size: 0.85rem; color: var(--text2); line-height: 1.7; }
+/* ───────── 結果 ───────── */
+.hero{
+  border-radius:var(--r-xl);padding:22px 20px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  box-shadow:0 12px 32px color-mix(in srgb,var(--g2) 35%,transparent);
+}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.14);top:-90px;right:-60px}
+.hero .lbl{font-size:14px;font-weight:600;opacity:.9}
+.hero .big{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
+.hero .big span{font-size:20px;font-weight:600;opacity:.85;margin-left:4px}
+.hero .sub{font-size:14px;opacity:.9;margin-top:6px}
 
-    /* ── Verify badge ── */
-    .verify-tag {
-      background: var(--success-light);
-      border: 1.5px solid #a7f3d0;
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.84rem;
-      color: var(--success);
-      line-height: 1.7;
-    }
-  </style>
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-radius:var(--r-lg);padding:14px 15px}
+.stat .k{font-size:13px;color:var(--text2);font-weight:600;display:flex;align-items:center;gap:6px}
+.stat .k i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.stat .v{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-top:2px;color:var(--text)}
+.stat .v span{font-size:14px;color:var(--text3);font-weight:500;margin-left:3px}
+
+/* 比較長條 */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row .bl{display:flex;justify-content:space-between;font-size:14px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.bar-row .bl b{color:var(--text);font-weight:700}
+.track{height:12px;border-radius:6px;background:var(--fill);overflow:hidden}
+.fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .6s cubic-bezier(.2,.8,.2,1);width:0}
+
+/* 圓形量表 */
+.gauge-wrap{display:flex;align-items:center;gap:18px}
+.gauge{width:124px;height:124px;flex-shrink:0;position:relative}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:12}
+.gauge .g-bg{stroke:var(--fill)}
+.gauge .g-fg{stroke:var(--gc,var(--green));stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1), stroke .3s}
+.gauge .g-txt{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.gauge .g-txt b{font-size:24px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1}
+.gauge .g-txt small{font-size:12px;color:var(--text2)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;font-size:14.5px;font-weight:700;
+  color:var(--bc);background:color-mix(in srgb,var(--bc) 15%,transparent)}
+.g-info p{font-size:14px;color:var(--text2);margin-top:8px;line-height:1.6}
+
+.note{font-size:13.5px;color:var(--text2);line-height:1.65;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--nc,var(--blue)) 10%,transparent);border:1px solid color-mix(in srgb,var(--nc,var(--blue)) 22%,transparent)}
+.note b{color:var(--nc,var(--blue))}
+.warn{--nc:var(--red);display:none}
+.warn.show{display:block}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;background:var(--glass-strong);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--glass-border)}
+.tbl th{font-size:12.5px;font-weight:700;color:var(--text2);text-align:left;padding:11px 14px;background:var(--fill);letter-spacing:.02em}
+.tbl td{padding:12px 14px;border-top:1px solid var(--hairline);vertical-align:middle}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr:first-child td{border-top:none}
+.chip{display:inline-block;padding:2px 9px;border-radius:7px;font-size:13px;font-weight:700;color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+
+.formula{border-radius:var(--r-lg);padding:15px 16px;background:var(--glass-strong);border:1px solid var(--glass-border);display:flex;gap:14px;align-items:center}
+.f-no{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;background:var(--fc)}
+.f-body{min-width:0}
+.f-body h4{font-size:13.5px;color:var(--text2);font-weight:600}
+.f-eq{font-size:17.5px;font-weight:700;margin-top:2px;line-height:1.45}
+.f-eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:15px}
+.f-eq .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.f-eq .frac span:last-child{padding:0 4px}
+
+/* Toast */
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;z-index:80;
+  padding:11px 18px;border-radius:22px;font-size:14.5px;font-weight:600;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ───────── 平板／電腦：橫式排列 ───────── */
+@media (min-width:900px){
+  body{padding-bottom:30px}
+  .top{padding:14px 28px}
+  .brand h1{font-size:21px}
+  .tabbar{
+    position:sticky;top:73px;left:auto;right:auto;bottom:auto;
+    max-width:620px;margin:16px auto 0;grid-template-columns:repeat(4,1fr);border-radius:16px;padding:4px;
+  }
+  .tab{flex-direction:row;justify-content:center;gap:7px;font-size:14.5px;padding:10px 8px;border-radius:12px}
+  .tab svg{width:19px;height:19px}
+  .wrap{padding:22px 28px}
+  .panel-head h2{font-size:32px}
+  .grid.split{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+  .grid.split > .col:last-child{position:sticky;top:150px}
+  .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero .big{font-size:54px}
+  .stats.four{grid-template-columns:repeat(4,1fr)}
+  .toast{top:90px}
+}
+@media (min-width:1180px){
+  .wrap{padding:24px 0}
+}
+</style>
 </head>
 <body>
 
-<div class="app-header">
-  <h1>📦 成型盒厚度計算器</h1>
-  <p>響應式行動版 · 厚度 / 減重 / 驗證</p>
-</div>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
 
-<div class="tab-nav">
-  <button class="tab-btn active" onclick="switchTab('t1',this)">厚度計算</button>
-  <button class="tab-btn" onclick="switchTab('t2',this)">減重計算</button>
-  <button class="tab-btn" onclick="switchTab('t3',this)">驗證條件</button>
-  <button class="tab-btn" onclick="switchTab('t4',this)">公式說明</button>
-</div>
+<!-- 頁首 -->
+<header class="top glass">
+  <div class="brand">
+    <div class="app-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+    </div>
+    <div>
+      <h1>成型盒厚度計算器</h1>
+      <p>厚度 · 減重 · 驗證 · 公式</p>
+    </div>
+  </div>
+  <button class="theme-btn" id="themeBtn" aria-label="切換淺色／深色模式">
+    <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="ico-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+  </button>
+</header>
 
-<div class="content">
+<!-- 分頁 -->
+<nav class="tabbar glass" id="tabbar">
+  <button class="tab active" data-t="t1" style="--c:var(--blue)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><path d="M12 9v6M9.5 11.5 12 9l2.5 2.5M9.5 12.5 12 15l2.5-2.5"/></svg>厚度計算</button>
+  <button class="tab" data-t="t2" style="--c:var(--green)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 12v5M9.8 14.8 12 17l2.2-2.2"/></svg>減重計算</button>
+  <button class="tab" data-t="t3" style="--c:var(--purple)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>驗證條件</button>
+  <button class="tab" data-t="t4" style="--c:var(--orange)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg>公式說明</button>
+</nav>
 
-  <!-- ══ TAB 1: 厚度計算 ══ -->
-  <div id="t1" class="tab-panel active">
-    <div class="card">
-      <div class="card-title">材質與基本參數</div>
-      <div class="field">
-        <label>材質選擇</label>
-        <div class="select-wrap">
-          <select id="mat1" onchange="syncDensity('d1',this)">
-            <option value="1.38">PET 材質（1.38 g/cm³）</option>
-            <option value="0.91">PP 材質（0.91 g/cm³）</option>
-            <option value="custom">自訂密度</option>
-          </select>
+<main class="wrap">
+
+<!-- ══════════ TAB 1 厚度計算 ══════════ -->
+<section class="panel active" id="t1" style="--accent:var(--blue)">
+  <div class="panel-head">
+    <p>用新款的重量與厚度推算展開面積，再估算舊款厚度。</p>
+  </div>
+  <div class="grid split">
+    <div class="col">
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></span>材質與密度</div>
+        <div class="seg mat"><button data-d="1.38" class="on">PET</button><button data-d="0.91">PP</button><button data-d="custom">自訂</button></div>
+        <div class="list"><div class="row"><label>材料密度</label><input type="number" class="dens num" id="d1" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>新款成型盒</div>
+        <div class="list">
+          <div class="row"><label>重量</label><input type="number" class="num" id="nw1" value="18.27" step="0.01" inputmode="decimal"><span class="u">g</span></div>
+          <div class="row"><label>厚度</label><input type="number" class="num" id="nt1" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
         </div>
       </div>
-      <div class="field">
-        <label>材料密度</label>
-        <input type="number" id="d1" value="1.38" step="0.01">
-        <span class="unit">單位：g/cm³</span>
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></span>舊款成型盒</div>
+        <div class="list">
+          <div class="row"><label>舊款重量</label><input type="number" class="num" id="ow1" value="21.38" step="0.01" inputmode="decimal"><span class="u">g</span></div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">新款成型盒資料</div>
-      <div class="field-row">
-        <div class="field">
-          <label>重量</label>
-          <input type="number" id="nw1" value="18.27" step="0.01">
-          <span class="unit">g</span>
-        </div>
-        <div class="field">
-          <label>厚度</label>
-          <input type="number" id="nt1" value="0.28" step="0.001">
-          <span class="unit">mm</span>
+    <div class="col">
+      <div class="hero" style="--g1:#5AC8FA;--g2:#007AFF">
+        <div class="lbl">舊款估計厚度</div>
+        <div class="big num" id="r1_thick">—<span>mm</span></div>
+        <div class="sub" id="r1_sub">—</div>
+      </div>
+      <div class="stats">
+        <div class="stat glass" style="--c:var(--blue)"><div class="k"><i></i>展開面積</div><div class="v num" id="r1_area">—</div></div>
+        <div class="stat glass" style="--c:var(--teal)"><div class="k"><i></i>厚度差</div><div class="v num" id="r1_dt">—</div></div>
+        <div class="stat glass" style="--c:var(--green)"><div class="k"><i></i>重量差</div><div class="v num" id="r1_dw">—</div></div>
+        <div class="stat glass" style="--c:var(--orange)"><div class="k"><i></i>減重比例</div><div class="v num" id="r1_pct">—</div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-title">新舊厚度比較</div>
+        <div class="bars">
+          <div class="bar-row"><div class="bl">舊款<b class="num" id="b1o">—</b></div><div class="track"><div class="fill" id="b1of" style="--c1:#8E8E93;--c2:#636366"></div></div></div>
+          <div class="bar-row"><div class="bl">新款<b class="num" id="b1n">—</b></div><div class="track"><div class="fill" id="b1nf" style="--c1:#5AC8FA;--c2:#007AFF"></div></div></div>
         </div>
       </div>
+      <div class="warn note" id="w1">請輸入大於 0 的數值。</div>
+      <button class="btn" id="send1">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        帶入減重計算與驗證
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TAB 2 減重計算 ══════════ -->
+<section class="panel" id="t2" style="--accent:var(--green)">
+  <div class="panel-head">
+    <p>相同展開面積下，比較兩種厚度的重量差異。</p>
+  </div>
+  <div class="grid split">
+    <div class="col">
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></span>材質與密度</div>
+        <div class="seg mat"><button data-d="1.38" class="on">PET</button><button data-d="0.91">PP</button><button data-d="custom">自訂</button></div>
+        <div class="list"><div class="row"><label>材料密度</label><input type="number" class="dens num" id="d2" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></span>面積與厚度</div>
+        <div class="list">
+          <div class="row"><label>展開面積</label><input type="number" class="num" id="area2" value="472.83" step="0.01" inputmode="decimal"><span class="u">cm²</span></div>
+          <div class="row"><label>舊款厚度</label><input type="number" class="num" id="ot2" value="0.328" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><label>新款厚度</label><input type="number" class="num" id="nt2" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+        </div>
+      </div>
+      <div class="warn note" id="w2"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">舊款成型盒資料</div>
-      <div class="field">
-        <label>舊款重量</label>
-        <input type="number" id="ow1" value="21.38" step="0.01">
-        <span class="unit">g</span>
+    <div class="col">
+      <div class="hero" style="--g1:#4CD964;--g2:#0FA37F">
+        <div class="lbl">每個成型盒減重量</div>
+        <div class="big num" id="r2_diff">—<span>g</span></div>
+        <div class="sub" id="r2_sub">—</div>
       </div>
-      <button class="calc-btn" onclick="calcThickness()">計算舊款厚度</button>
-    </div>
-
-    <div id="res1" class="result-card">
-      <div class="result-title">📊 計算結果</div>
-      <div class="result-row">
-        <span class="result-label">新款展開面積</span>
-        <span class="result-value" id="r1_area">—</span>
+      <div class="stats">
+        <div class="stat glass" style="--c:#8E8E93"><div class="k"><i></i>舊款重量</div><div class="v num" id="r2_old">—</div></div>
+        <div class="stat glass" style="--c:var(--green)"><div class="k"><i></i>新款重量</div><div class="v num" id="r2_new">—</div></div>
       </div>
-      <div class="result-row">
-        <span class="result-label">舊款估計厚度</span>
-        <span class="result-value highlight" id="r1_thick">—</span>
+      <div class="card glass">
+        <div class="card-title">重量比較</div>
+        <div class="bars">
+          <div class="bar-row"><div class="bl">舊款<b class="num" id="b2o">—</b></div><div class="track"><div class="fill" id="b2of" style="--c1:#8E8E93;--c2:#636366"></div></div></div>
+          <div class="bar-row"><div class="bl">新款<b class="num" id="b2n">—</b></div><div class="track"><div class="fill" id="b2nf" style="--c1:#4CD964;--g:0;--c2:#0FA37F"></div></div></div>
+        </div>
+      </div>
+      <div class="card glass">
+        <div class="card-title">量產節省試算</div>
+        <div class="list">
+          <div class="row"><label>生產數量</label><input type="number" class="num" id="qty2" value="100000" step="1000" inputmode="numeric"><span class="u">個</span></div>
+          <div class="row"><label>可節省材料</label><b class="num" id="r2_save" style="font-size:18px;color:var(--green)">—</b><span class="u">kg</span></div>
+        </div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- ══ TAB 2: 減重計算 ══ -->
-  <div id="t2" class="tab-panel">
-    <div class="card">
-      <div class="card-title">材質與基本參數</div>
-      <div class="field">
-        <label>材質選擇</label>
-        <div class="select-wrap">
-          <select id="mat2" onchange="syncDensity('d2',this)">
-            <option value="1.38">PET 材質（1.38 g/cm³）</option>
-            <option value="0.91">PP 材質（0.91 g/cm³）</option>
-            <option value="custom">自訂密度</option>
-          </select>
+<!-- ══════════ TAB 3 驗證條件 ══════════ -->
+<section class="panel" id="t3" style="--accent:var(--purple)">
+  <div class="panel-head">
+    <p>拿實際秤重的減重量，對照理論值，看看條件是否吻合。</p>
+  </div>
+  <div class="grid split">
+    <div class="col">
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></span>材質與密度</div>
+        <div class="seg mat"><button data-d="1.38" class="on">PET</button><button data-d="0.91">PP</button><button data-d="custom">自訂</button></div>
+        <div class="list"><div class="row"><label>材料密度</label><input type="number" class="dens num" id="d3" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-title"><span class="dot" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></span>驗證資料</div>
+        <div class="list">
+          <div class="row"><label>展開面積</label><input type="number" class="num" id="area3" value="472.83" step="0.01" inputmode="decimal"><span class="u">cm²</span></div>
+          <div class="row"><label>舊款厚度</label><input type="number" class="num" id="ot3" value="0.328" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><label>新款厚度</label><input type="number" class="num" id="nt3" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><label>實際減重量<small>現場秤重的差值</small></label><input type="number" class="num" id="wr3" value="3.11" step="0.01" inputmode="decimal"><span class="u">g</span></div>
         </div>
       </div>
-      <div class="field">
-        <label>材料密度</label>
-        <input type="number" id="d2" value="1.38" step="0.01">
-        <span class="unit">單位：g/cm³</span>
-      </div>
+      <div class="warn note" id="w3"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">展開面積與厚度差</div>
-      <div class="field">
-        <label>成型盒展開面積</label>
-        <input type="number" id="area2" value="473.10" step="0.01">
-        <span class="unit">cm²</span>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>舊款厚度</label>
-          <input type="number" id="ot2" value="0.328" step="0.001">
-          <span class="unit">mm</span>
-        </div>
-        <div class="field">
-          <label>新款厚度</label>
-          <input type="number" id="nt2" value="0.28" step="0.001">
-          <span class="unit">mm</span>
+    <div class="col">
+      <div class="card glass">
+        <div class="gauge-wrap">
+          <div class="gauge" id="gauge">
+            <svg viewBox="0 0 124 124"><circle class="g-bg" cx="62" cy="62" r="52"/><circle class="g-fg" id="gfg" cx="62" cy="62" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg>
+            <div class="g-txt"><div><b class="num" id="r3_acc">—</b><small>符合度</small></div></div>
+          </div>
+          <div class="g-info">
+            <span class="badge" id="r3_badge" style="--bc:var(--green)">—</span>
+            <p id="r3_msg">—</p>
+          </div>
         </div>
       </div>
-      <button class="calc-btn" onclick="calcReduction()">計算減重量</button>
+      <table class="tbl">
+        <thead><tr><th>項目</th><th class="r">數值</th></tr></thead>
+        <tbody>
+          <tr><td>舊款理論重量</td><td class="r num" id="r3_old">—</td></tr>
+          <tr><td>新款理論重量</td><td class="r num" id="r3_new">—</td></tr>
+          <tr><td>理論減重量</td><td class="r num" id="r3_theo">—</td></tr>
+          <tr><td>實際減重量</td><td class="r num" id="r3_act">—</td></tr>
+          <tr><td>差異</td><td class="r num" id="r3_dev">—</td></tr>
+          <tr><td>由實際減重反推面積</td><td class="r num" id="r3_area">—</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>判定標準：</b>符合度 ≥ 99% 完全符合、≥ 95% 高度符合、≥ 90% 大致符合，低於 90% 建議重新確認厚度量測或密度。</div>
     </div>
+  </div>
+</section>
 
-    <div id="res2" class="result-card">
-      <div class="result-title">📊 計算結果</div>
-      <div class="result-row">
-        <span class="result-label">舊款重量</span>
-        <span class="result-value" id="r2_old">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">新款重量</span>
-        <span class="result-value" id="r2_new">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">減重量</span>
-        <span class="result-value highlight" id="r2_diff">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">減重比例</span>
-        <span class="result-value highlight" id="r2_pct">—</span>
-      </div>
+<!-- ══════════ TAB 4 公式說明 ══════════ -->
+<section class="panel" id="t4" style="--accent:var(--orange)">
+  <div class="panel-head">
+    <p>三條公式其實都是同一個關係：重量 = 面積 × 厚度 × 密度。</p>
+  </div>
+  <div class="grid three">
+    <div class="formula glass" style="--fc:var(--blue)">
+      <div class="f-no">1</div>
+      <div class="f-body"><h4>展開面積</h4>
+        <div class="f-eq">面積 = <span class="frac"><span>重量</span><span>厚度 × 密度</span></span></div></div>
+    </div>
+    <div class="formula glass" style="--fc:var(--teal)">
+      <div class="f-no">2</div>
+      <div class="f-body"><h4>成型盒厚度</h4>
+        <div class="f-eq">厚度 = <span class="frac"><span>重量</span><span>面積 × 密度</span></span></div></div>
+    </div>
+    <div class="formula glass" style="--fc:var(--green)">
+      <div class="f-no">3</div>
+      <div class="f-body"><h4>成型盒重量</h4>
+        <div class="f-eq">重量 = 面積 × 厚度 × 密度</div></div>
     </div>
   </div>
 
-  <!-- ══ TAB 3: 驗證條件 ══ -->
-  <div id="t3" class="tab-panel">
-    <div class="verify-tag">
-      ✅ 待驗證：舊款約用 <strong>0.328mm PET</strong>，新款 0.28mm 設計節省約 <strong>3.11g</strong>
+  <div class="grid split" style="margin-top:16px">
+    <div class="col">
+      <div class="card glass">
+        <div class="card-title">材料密度參考</div>
+        <table class="tbl">
+          <thead><tr><th>材質</th><th class="r">常用值</th><th class="r">範圍</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip" style="--cc:var(--blue)">PET</span></td><td class="r num">1.38</td><td class="r num">1.35 ~ 1.40</td></tr>
+            <tr><td><span class="chip" style="--cc:var(--green)">PP</span></td><td class="r num">0.91</td><td class="r num">0.90 ~ 0.92</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:13px;color:var(--text3);margin-top:8px">單位：g/cm³。實際值依料號與結晶度而異，以供應商規格書為準。</p>
+      </div>
+      <div class="card glass">
+        <div class="card-title">單位換算</div>
+        <table class="tbl">
+          <thead><tr><th>項目</th><th>輸入單位</th><th>計算時</th></tr></thead>
+          <tbody>
+            <tr><td>重量</td><td>g</td><td>g</td></tr>
+            <tr><td>厚度</td><td>mm</td><td>÷ 10 → cm</td></tr>
+            <tr><td>面積</td><td>cm²</td><td>cm²</td></tr>
+            <tr><td>密度</td><td>g/cm³</td><td>g/cm³</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-
-    <div class="card">
-      <div class="card-title">材質與密度</div>
-      <div class="field">
-        <label>材質選擇</label>
-        <div class="select-wrap">
-          <select id="mat3" onchange="syncDensity('d3',this)">
-            <option value="1.38">PET 材質（1.38 g/cm³）</option>
-            <option value="0.91">PP 材質（0.91 g/cm³）</option>
-            <option value="custom">自訂密度</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label>材料密度</label>
-        <input type="number" id="d3" value="1.38" step="0.01">
-        <span class="unit">g/cm³</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">厚度與減重資料</div>
-      <div class="field-row">
-        <div class="field">
-          <label>舊款厚度</label>
-          <input type="number" id="ot3" value="0.328" step="0.001">
-          <span class="unit">mm</span>
-        </div>
-        <div class="field">
-          <label>新款厚度</label>
-          <input type="number" id="nt3" value="0.28" step="0.001">
-          <span class="unit">mm</span>
-        </div>
-      </div>
-      <div class="field">
-        <label>實際減重量</label>
-        <input type="number" id="wr3" value="3.11" step="0.01">
-        <span class="unit">g</span>
-      </div>
-      <button class="calc-btn" onclick="calcVerify()">驗證條件</button>
-    </div>
-
-    <div id="res3" class="result-card">
-      <div class="result-title">📊 驗證結果</div>
-      <div class="result-row">
-        <span class="result-label">推算展開面積</span>
-        <span class="result-value" id="r3_area">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">舊款理論重量</span>
-        <span class="result-value" id="r3_old">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">新款理論重量</span>
-        <span class="result-value" id="r3_new">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">理論減重量</span>
-        <span class="result-value" id="r3_diff">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">條件符合度</span>
-        <span class="result-value" id="r3_match">—</span>
+    <div class="col">
+      <div class="card glass">
+        <div class="card-title">範例：一步一步算</div>
+        <table class="tbl">
+          <thead><tr><th>步驟</th><th>算式</th><th class="r">結果</th></tr></thead>
+          <tbody>
+            <tr><td>① 新款面積</td><td class="num">18.27 ÷ (0.028 × 1.38)</td><td class="r num">472.83 cm²</td></tr>
+            <tr><td>② 舊款厚度</td><td class="num">21.38 ÷ (472.83 × 1.38)</td><td class="r num">0.328 mm</td></tr>
+            <tr><td>③ 減重量</td><td class="num">472.83 × 0.0048 × 1.38</td><td class="r num">3.13 g</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:12px"><b>小提醒：</b>0.28 mm 要先換成 0.028 cm 再代入，這是最常算錯的地方。這個計算假設整個盒子厚度均勻；實際成型會有角落變薄、邊緣較厚，結果是「平均厚度」。</div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- ══ TAB 4: 公式說明 ══ -->
-  <div id="t4" class="tab-panel">
-    <div class="card">
-      <div class="card-title">計算公式</div>
+</main>
 
-      <div class="formula-block">
-        <h3>① 計算展開面積</h3>
-        <div class="formula-eq">面積 = 重量 ÷ （厚度 × 密度）</div>
-      </div>
-      <div class="formula-block">
-        <h3>② 計算成型盒厚度</h3>
-        <div class="formula-eq">厚度 = 重量 ÷ （面積 × 密度）</div>
-      </div>
-      <div class="formula-block">
-        <h3>③ 計算成型盒重量</h3>
-        <div class="formula-eq">重量 = 面積 × 厚度 × 密度</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">材料密度參考</div>
-      <div class="info-block">
-        <h3>材料</h3>
-        <p>
-          PET 材質：1.38 g/cm³（範圍 1.35～1.40）<br>
-          PP 材質：0.91 g/cm³（範圍 0.90～0.92）
-        </p>
-      </div>
-      <div class="info-block" style="margin-bottom:0">
-        <h3>單位說明</h3>
-        <p>
-          重量：克（g）<br>
-          厚度：毫米（mm）→ 計算時自動換算為 cm<br>
-          面積：平方厘米（cm²）<br>
-          密度：g/cm³
-        </p>
-      </div>
-    </div>
-  </div>
-
-</div><!-- /content -->
+<div class="toast glass" id="toast"></div>
 
 <script>
-  function switchTab(id, btn) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
+(function(){
+  const $ = id => document.getElementById(id);
+  const v = id => { const n = parseFloat($(id).value); return isFinite(n) ? n : NaN; };
+  const ok = (...a) => a.every(n => isFinite(n) && n > 0);
+  const f = (n, d=2) => isFinite(n) ? n.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+  const u = (n, d, unit) => isFinite(n) ? `${f(n,d)}<span>${unit}</span>` : '—';
+
+  /* ── 主題 ── */
+  const root = document.documentElement;
+  let saved = null; try { saved = localStorage.getItem('mb-theme'); } catch(e){}
+  const sysDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  setTheme(saved || (sysDark ? 'dark' : 'light'));
+  function setTheme(t){ root.setAttribute('data-theme', t); }
+  $('themeBtn').onclick = () => {
+    const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    setTheme(t); try { localStorage.setItem('mb-theme', t); } catch(e){}
+  };
+
+  /* ── 分頁 ── */
+  function go(id){
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === id));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => go(b.dataset.t));
+
+  /* ── 材質／密度（各頁同步） ── */
+  function setDensity(d, from){
+    document.querySelectorAll('.dens').forEach(i => { if (i !== from) i.value = d; });
+    const key = (+d === 1.38) ? '1.38' : (+d === 0.91) ? '0.91' : 'custom';
+    document.querySelectorAll('.seg.mat button').forEach(b => b.classList.toggle('on', b.dataset.d === key));
+    calcAll();
+  }
+  document.querySelectorAll('.seg.mat button').forEach(b => b.onclick = () => {
+    if (b.dataset.d === 'custom') {
+      document.querySelectorAll('.seg.mat button').forEach(x => x.classList.toggle('on', x.dataset.d === 'custom'));
+      const inp = b.closest('.card').querySelector('.dens'); inp.focus(); inp.select();
+    } else setDensity(b.dataset.d);
+  });
+  document.querySelectorAll('.dens').forEach(i => i.addEventListener('input', () => setDensity(i.value, i)));
+
+  /* ── Tab1 厚度計算 ── */
+  let last1 = null;
+  function calc1(){
+    const d=v('d1'), nw=v('nw1'), nt=v('nt1'), ow=v('ow1');
+    const good = ok(d,nw,nt,ow);
+    $('w1').classList.toggle('show', !good);
+    if (!good){ last1=null; ['r1_area','r1_dt','r1_dw','r1_pct','b1o','b1n'].forEach(k=>$(k).textContent='—'); $('r1_thick').innerHTML='—<span>mm</span>'; $('r1_sub').textContent='—'; return; }
+    const area = nw / (nt/10 * d);
+    const oT = ow / (area * d) * 10;
+    const dT = oT - nt, dW = ow - nw, pct = dW / ow * 100;
+    last1 = {area, oT, nt};
+    $('r1_thick').innerHTML = u(oT,3,'mm');
+    $('r1_sub').textContent = `新款 ${f(nt,3)} mm，${dT>=0?'薄了':'厚了'} ${f(Math.abs(dT/oT*100),1)}%`;
+    $('r1_area').innerHTML = u(area,2,'cm²');
+    $('r1_dt').innerHTML = u(dT,3,'mm');
+    $('r1_dw').innerHTML = u(dW,2,'g');
+    $('r1_pct').innerHTML = u(pct,1,'%');
+    const mx = Math.max(oT, nt);
+    $('b1o').textContent = f(oT,3)+' mm'; $('b1n').textContent = f(nt,3)+' mm';
+    $('b1of').style.width = (oT/mx*100)+'%'; $('b1nf').style.width = (nt/mx*100)+'%';
   }
 
-  function syncDensity(densityId, sel) {
-    const val = sel.value;
-    if (val !== 'custom') document.getElementById(densityId).value = val;
+  /* ── Tab2 減重計算 ── */
+  function calc2(){
+    const d=v('d2'), a=v('area2'), ot=v('ot2'), nt=v('nt2'), q=v('qty2');
+    const w=$('w2');
+    if (!ok(d,a,ot,nt)){ w.textContent='請輸入大於 0 的數值。'; w.classList.add('show'); return; }
+    if (nt >= ot){ w.innerHTML='<b>注意：</b>新款厚度沒有比舊款薄，結果會是增重。'; w.classList.add('show'); }
+    else w.classList.remove('show');
+    const ow = a*ot/10*d, nw = a*nt/10*d, diff = ow-nw, pct = diff/ow*100;
+    $('r2_diff').innerHTML = u(diff,2,'g');
+    $('r2_sub').textContent = `減重比例 ${f(pct,1)}%`;
+    $('r2_old').innerHTML = u(ow,2,'g'); $('r2_new').innerHTML = u(nw,2,'g');
+    const mx = Math.max(ow,nw);
+    $('b2o').textContent = f(ow,2)+' g'; $('b2n').textContent = f(nw,2)+' g';
+    $('b2of').style.width = (ow/mx*100)+'%'; $('b2nf').style.width = (nw/mx*100)+'%';
+    $('r2_save').textContent = isFinite(q) && q>0 ? f(diff*q/1000,1) : '—';
   }
 
-  function fmt(n, d=2) { return isNaN(n) ? '—' : n.toFixed(d); }
-
-  function calcThickness() {
-    const dens = +document.getElementById('d1').value;
-    const nw   = +document.getElementById('nw1').value;
-    const nt   = +document.getElementById('nt1').value / 10;
-    const ow   = +document.getElementById('ow1').value;
-    const area = nw / (nt * dens);
-    const thick = (ow / (area * dens)) * 10;
-    document.getElementById('r1_area').textContent  = fmt(area,2) + ' cm²';
-    document.getElementById('r1_thick').textContent = fmt(thick,3) + ' mm';
-    document.getElementById('res1').classList.add('show');
+  /* ── Tab3 驗證條件 ── */
+  const C = 2*Math.PI*52;
+  function calc3(){
+    const d=v('d3'), a=v('area3'), ot=v('ot3'), nt=v('nt3'), wr=v('wr3');
+    const w=$('w3');
+    if (!ok(d,a,ot,nt,wr)){ w.textContent='請輸入大於 0 的數值。'; w.classList.add('show'); return; }
+    if (nt >= ot){ w.innerHTML='<b>注意：</b>新款厚度需小於舊款厚度才能驗證減重。'; w.classList.add('show'); return; }
+    w.classList.remove('show');
+    const ow=a*ot/10*d, nw=a*nt/10*d, theo=ow-nw, dev=wr-theo;
+    const acc = Math.max(0, 100 - Math.abs(dev)/theo*100);
+    const backArea = wr / (d*(ot-nt)/10);
+    $('r3_old').textContent = f(ow)+' g'; $('r3_new').textContent = f(nw)+' g';
+    $('r3_theo').textContent = f(theo)+' g'; $('r3_act').textContent = f(wr)+' g';
+    $('r3_dev').textContent = (dev>=0?'+':'')+f(dev)+' g';
+    $('r3_area').textContent = f(backArea)+' cm²';
+    $('r3_acc').textContent = f(acc,1)+'%';
+    let label, col;
+    if (acc >= 99){ label='完全符合'; col='var(--green)'; }
+    else if (acc >= 95){ label='高度符合'; col='var(--teal)'; }
+    else if (acc >= 90){ label='大致符合'; col='var(--orange)'; }
+    else { label='差異偏大'; col='var(--red)'; }
+    const b=$('r3_badge'); b.textContent='● '+label; b.style.setProperty('--bc',col);
+    $('gauge').style.setProperty('--gc',col);
+    $('gfg').style.strokeDashoffset = C*(1-Math.min(acc,100)/100);
+    $('r3_msg').textContent = `理論減重 ${f(theo)} g，實際 ${f(wr)} g，相差 ${f(Math.abs(dev))} g（${f(Math.abs(dev)/theo*100,1)}%）。`;
   }
 
-  function calcReduction() {
-    const dens = +document.getElementById('d2').value;
-    const area = +document.getElementById('area2').value;
-    const ot   = +document.getElementById('ot2').value / 10;
-    const nt   = +document.getElementById('nt2').value / 10;
-    const ow   = area * ot * dens;
-    const nw   = area * nt * dens;
-    const diff = ow - nw;
-    const pct  = (diff / ow) * 100;
-    document.getElementById('r2_old').textContent  = fmt(ow) + ' g';
-    document.getElementById('r2_new').textContent  = fmt(nw) + ' g';
-    document.getElementById('r2_diff').textContent = fmt(diff) + ' g';
-    document.getElementById('r2_pct').textContent  = fmt(pct,1) + ' %';
-    document.getElementById('res2').classList.add('show');
-  }
+  function calcAll(){ calc1(); calc2(); calc3(); }
+  document.querySelectorAll('input:not(.dens)').forEach(i => i.addEventListener('input', calcAll));
 
-  function calcVerify() {
-    const dens = +document.getElementById('d3').value;
-    const ot   = +document.getElementById('ot3').value / 10;
-    const nt   = +document.getElementById('nt3').value / 10;
-    const wr   = +document.getElementById('wr3').value;
-    const area = wr / (dens * (ot - nt));
-    const ow   = area * ot * dens;
-    const nw   = area * nt * dens;
-    const diff = ow - nw;
-    const acc  = 100 - Math.abs(diff - wr) / wr * 100;
-    let badge;
-    if (acc > 99.5)     badge = `<span class="badge badge-success">完全符合 100%</span>`;
-    else if (acc > 95)  badge = `<span class="badge badge-success">高度符合 ${fmt(acc,1)}%</span>`;
-    else if (acc > 90)  badge = `<span class="badge badge-warning">大致符合 ${fmt(acc,1)}%</span>`;
-    else                badge = `<span class="badge badge-warning">不太符合 ${fmt(acc,1)}%</span>`;
-    document.getElementById('r3_area').textContent  = fmt(area) + ' cm²';
-    document.getElementById('r3_old').textContent   = fmt(ow) + ' g';
-    document.getElementById('r3_new').textContent   = fmt(nw) + ' g';
-    document.getElementById('r3_diff').textContent  = fmt(diff) + ' g';
-    document.getElementById('r3_match').innerHTML   = badge;
-    document.getElementById('res3').classList.add('show');
-  }
+  /* ── 帶入結果 ── */
+  let tt;
+  function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2000); }
+  $('send1').onclick = () => {
+    if (!last1) return toast('請先輸入完整數值');
+    const a = last1.area.toFixed(2), o = last1.oT.toFixed(3), n = last1.nt;
+    $('area2').value = a; $('ot2').value = o; $('nt2').value = n;
+    $('area3').value = a; $('ot3').value = o; $('nt3').value = n;
+    calcAll(); go('t2'); toast('✓ 已帶入面積與厚度');
+  };
 
-  // Auto run verify on load
-  window.onload = () => calcVerify();
+  calcAll();
+})();
 </script>
 </body>
 </html>
