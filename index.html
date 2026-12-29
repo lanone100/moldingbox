@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>成型盒厚度計算器</title>
+<meta name="theme-color" content="#ffe4c7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#261206" media="(prefers-color-scheme: dark)">
+<title>成型盒厚度計算器｜單一漸層版</title>
 <style>
 /* ───────── 色彩系統（淺色） ───────── */
 :root{
   --blue:#007AFF; --green:#34C759; --orange:#FF9500; --purple:#AF52DE;
   --pink:#FF2D55; --teal:#30B0C7; --red:#FF3B30; --indigo:#5856D6;
-  --bg:#eef1f8;
-  --blob1:#7cc4ff; --blob2:#c89bff; --blob3:#ff9ec7; --blob4:#7ff0d6;
+  --bg:#ffe4c7;
+  --grad:linear-gradient(165deg,#fff9f2 0%,#ffe4c7 45%,#ffb36b 100%);
+  --sheen:rgba(255,255,255,.7);
   --glass:rgba(255,255,255,.58);
   --glass-strong:rgba(255,255,255,.78);
   --glass-border:rgba(255,255,255,.75);
@@ -25,10 +26,11 @@
 }
 /* ───────── 深色 ───────── */
 [data-theme="dark"]{
-  --bg:#05060a;
-  --blob1:#0a4fa8; --blob2:#5a2a9e; --blob3:#9e1f5a; --blob4:#0d7a6a;
-  --glass:rgba(28,28,32,.55);
-  --glass-strong:rgba(44,44,50,.72);
+  --bg:#261206;
+  --grad:linear-gradient(165deg,#4a2309 0%,#261206 50%,#0c0603 100%);
+  --sheen:rgba(255,150,60,.18);
+  --glass:rgba(74,40,16,.48);
+  --glass-strong:rgba(102,58,26,.52);
   --glass-border:rgba(255,255,255,.10);
   --hairline:rgba(84,84,88,.55);
   --fill:rgba(118,118,128,.24);
@@ -49,16 +51,9 @@ body{
 }
 .num{font-family:"SF Pro Display",-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 
-/* ───────── 彩色光暈背景 ───────── */
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;transition:background .5s}
-.b1{width:55vmax;height:55vmax;background:var(--blob1);top:-18vmax;left:-15vmax;animation:float1 18s ease-in-out infinite}
-.b2{width:45vmax;height:45vmax;background:var(--blob2);top:10vh;right:-18vmax;animation:float2 22s ease-in-out infinite}
-.b3{width:40vmax;height:40vmax;background:var(--blob3);bottom:-15vmax;left:10vw;animation:float1 26s ease-in-out infinite reverse}
-.b4{width:30vmax;height:30vmax;background:var(--blob4);bottom:5vh;right:5vw;animation:float2 20s ease-in-out infinite reverse}
-@keyframes float1{50%{transform:translate(6vw,4vh) scale(1.08)}}
-@keyframes float2{50%{transform:translate(-5vw,6vh) scale(.94)}}
-@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+/* ───────── 單一色系漸層背景 ───────── */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grad);transition:background .5s}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 60% at 50% -10%,var(--sheen),transparent 60%)}
 
 /* ───────── 玻璃元件 ───────── */
 .glass{
@@ -79,9 +74,9 @@ body{
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .app-icon{
   width:40px;height:40px;border-radius:11px;flex-shrink:0;
-  background:linear-gradient(135deg,#5AC8FA,#007AFF 45%,#AF52DE);
+  background:linear-gradient(135deg,#FFCC00,#FF9500 50%,#FF5E3A);
   display:grid;place-items:center;color:#fff;
-  box-shadow:0 4px 12px rgba(0,122,255,.35);
+  box-shadow:0 4px 12px rgba(255,120,0,.4);
 }
 .brand h1{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .brand p{font-size:12.5px;color:var(--text2);white-space:nowrap}
@@ -147,6 +142,11 @@ body{
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
 
+.ri{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ri svg{width:18px;height:18px}
+.row + .row::before{left:54px!important}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button i{width:10px;height:10px;border-radius:50%;background:var(--mc)}
 /* 分段控制 */
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:11px;padding:2px;margin-bottom:12px}
 .seg button{
@@ -264,7 +264,7 @@ input[type=number]{-moz-appearance:textfield}
 </head>
 <body>
 
-<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<div class="bg"></div>
 
 <!-- 頁首 -->
 <header class="top glass">
@@ -306,20 +306,20 @@ input[type=number]{-moz-appearance:textfield}
     <div class="col">
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></span>材質與密度</div>
-        <div class="seg mat"><button data-d="1.38" class="on">PET</button><button data-d="0.91">PP</button><button data-d="custom">自訂</button></div>
-        <div class="list"><div class="row"><label>材料密度</label><input type="number" class="dens num" id="d1" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
+        <div class="seg mat"><button data-d="1.38" class="on"><i style="--mc:var(--blue)"></i>PET</button><button data-d="0.91"><i style="--mc:var(--green)"></i>PP</button><button data-d="custom"><i style="--mc:var(--orange)"></i>自訂</button></div>
+        <div class="list"><div class="row"><span class="ri" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.2 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span><label>材料密度</label><input type="number" class="dens num" id="d1" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
       </div>
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>新款成型盒</div>
         <div class="list">
-          <div class="row"><label>重量</label><input type="number" class="num" id="nw1" value="18.27" step="0.01" inputmode="decimal"><span class="u">g</span></div>
-          <div class="row"><label>厚度</label><input type="number" class="num" id="nt1" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><span class="ri" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5.5" r="2"/><path d="M10 14h4"/></svg></span><label>重量</label><input type="number" class="num" id="nw1" value="18.27" step="0.01" inputmode="decimal"><span class="u">g</span></div>
+          <div class="row"><span class="ri" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16"/><path d="M12 3v4M10 5l2 2 2-2M12 21v-4M10 19l2-2 2 2"/></svg></span><label>厚度</label><input type="number" class="num" id="nt1" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
         </div>
       </div>
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></span>舊款成型盒</div>
         <div class="list">
-          <div class="row"><label>舊款重量</label><input type="number" class="num" id="ow1" value="21.38" step="0.01" inputmode="decimal"><span class="u">g</span></div>
+          <div class="row"><span class="ri" style="background:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5.5" r="2"/><path d="M10 14h4"/></svg></span><label>舊款重量</label><input type="number" class="num" id="ow1" value="21.38" step="0.01" inputmode="decimal"><span class="u">g</span></div>
         </div>
       </div>
     </div>
@@ -361,15 +361,15 @@ input[type=number]{-moz-appearance:textfield}
     <div class="col">
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></span>材質與密度</div>
-        <div class="seg mat"><button data-d="1.38" class="on">PET</button><button data-d="0.91">PP</button><button data-d="custom">自訂</button></div>
-        <div class="list"><div class="row"><label>材料密度</label><input type="number" class="dens num" id="d2" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
+        <div class="seg mat"><button data-d="1.38" class="on"><i style="--mc:var(--blue)"></i>PET</button><button data-d="0.91"><i style="--mc:var(--green)"></i>PP</button><button data-d="custom"><i style="--mc:var(--orange)"></i>自訂</button></div>
+        <div class="list"><div class="row"><span class="ri" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.2 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span><label>材料密度</label><input type="number" class="dens num" id="d2" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
       </div>
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></span>面積與厚度</div>
         <div class="list">
-          <div class="row"><label>展開面積</label><input type="number" class="num" id="area2" value="472.83" step="0.01" inputmode="decimal"><span class="u">cm²</span></div>
-          <div class="row"><label>舊款厚度</label><input type="number" class="num" id="ot2" value="0.328" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
-          <div class="row"><label>新款厚度</label><input type="number" class="num" id="nt2" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><span class="ri" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.4"/><path d="M9 12h6M12 9v6"/></svg></span><label>展開面積</label><input type="number" class="num" id="area2" value="472.83" step="0.01" inputmode="decimal"><span class="u">cm²</span></div>
+          <div class="row"><span class="ri" style="background:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16"/><path d="M12 3v4M10 5l2 2 2-2M12 21v-4M10 19l2-2 2 2"/></svg></span><label>舊款厚度</label><input type="number" class="num" id="ot2" value="0.328" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><span class="ri" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16"/><path d="M12 3v4M10 5l2 2 2-2M12 21v-4M10 19l2-2 2 2"/></svg></span><label>新款厚度</label><input type="number" class="num" id="nt2" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
         </div>
       </div>
       <div class="warn note" id="w2"></div>
@@ -395,8 +395,8 @@ input[type=number]{-moz-appearance:textfield}
       <div class="card glass">
         <div class="card-title">量產節省試算</div>
         <div class="list">
-          <div class="row"><label>生產數量</label><input type="number" class="num" id="qty2" value="100000" step="1000" inputmode="numeric"><span class="u">個</span></div>
-          <div class="row"><label>可節省材料</label><b class="num" id="r2_save" style="font-size:18px;color:var(--green)">—</b><span class="u">kg</span></div>
+          <div class="row"><span class="ri" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4-2 4 2-4 2z"/><path d="M3 9v5l4 2 4-2V9M13 9l4-2 4 2-4 2zM13 9v5l4 2 4-2V9"/></svg></span><label>生產數量</label><input type="number" class="num" id="qty2" value="100000" step="1000" inputmode="numeric"><span class="u">個</span></div>
+          <div class="row"><span class="ri" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span><label>可節省材料</label><b class="num" id="r2_save" style="font-size:18px;color:var(--green)">—</b><span class="u">kg</span></div>
         </div>
       </div>
     </div>
@@ -412,16 +412,16 @@ input[type=number]{-moz-appearance:textfield}
     <div class="col">
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></span>材質與密度</div>
-        <div class="seg mat"><button data-d="1.38" class="on">PET</button><button data-d="0.91">PP</button><button data-d="custom">自訂</button></div>
-        <div class="list"><div class="row"><label>材料密度</label><input type="number" class="dens num" id="d3" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
+        <div class="seg mat"><button data-d="1.38" class="on"><i style="--mc:var(--blue)"></i>PET</button><button data-d="0.91"><i style="--mc:var(--green)"></i>PP</button><button data-d="custom"><i style="--mc:var(--orange)"></i>自訂</button></div>
+        <div class="list"><div class="row"><span class="ri" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.2 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span><label>材料密度</label><input type="number" class="dens num" id="d3" value="1.38" step="0.01" inputmode="decimal"><span class="u">g/cm³</span></div></div>
       </div>
       <div class="card glass">
         <div class="card-title"><span class="dot" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></span>驗證資料</div>
         <div class="list">
-          <div class="row"><label>展開面積</label><input type="number" class="num" id="area3" value="472.83" step="0.01" inputmode="decimal"><span class="u">cm²</span></div>
-          <div class="row"><label>舊款厚度</label><input type="number" class="num" id="ot3" value="0.328" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
-          <div class="row"><label>新款厚度</label><input type="number" class="num" id="nt3" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
-          <div class="row"><label>實際減重量<small>現場秤重的差值</small></label><input type="number" class="num" id="wr3" value="3.11" step="0.01" inputmode="decimal"><span class="u">g</span></div>
+          <div class="row"><span class="ri" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.4"/><path d="M9 12h6M12 9v6"/></svg></span><label>展開面積</label><input type="number" class="num" id="area3" value="472.83" step="0.01" inputmode="decimal"><span class="u">cm²</span></div>
+          <div class="row"><span class="ri" style="background:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16"/><path d="M12 3v4M10 5l2 2 2-2M12 21v-4M10 19l2-2 2 2"/></svg></span><label>舊款厚度</label><input type="number" class="num" id="ot3" value="0.328" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><span class="ri" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16"/><path d="M12 3v4M10 5l2 2 2-2M12 21v-4M10 19l2-2 2 2"/></svg></span><label>新款厚度</label><input type="number" class="num" id="nt3" value="0.28" step="0.001" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="row"><span class="ri" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20h14"/></svg></span><label>實際減重量<small>現場秤重的差值</small></label><input type="number" class="num" id="wr3" value="3.11" step="0.01" inputmode="decimal"><span class="u">g</span></div>
         </div>
       </div>
       <div class="warn note" id="w3"></div>
